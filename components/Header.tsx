@@ -24,11 +24,26 @@ export function Header() {
   const [bumping, setBumping] = useState(false);
   const prevBump = useRef(bump);
   const path = usePathname();
+  const [fragranceOpen, setFragranceOpen] = useState(false);
+  const closeTimer = useRef<NodeJS.Timeout | null>(null);
+
+  const openFragrance = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    setFragranceOpen(true);
+  };
+
+  const closeFragrance = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => {
+      setFragranceOpen(false);
+    }, 180);
+  };
 
   // Close navigation menu if cart drawer opens
   useEffect(() => {
     if (cartOpen) {
       setMenu(false);
+      setFragranceOpen(false);
     }
   }, [cartOpen]);
 
@@ -44,7 +59,10 @@ export function Header() {
 
   const [scrolled, setScrolled] = useState(false);
   const [dark, setDark] = useState(false);
-  useEffect(() => setMenu(false), [path]);
+  useEffect(() => {
+    setMenu(false);
+    setFragranceOpen(false);
+  }, [path]);
   // clear over the hero; frosted once the page moves; light text over a dark section
   useEffect(() => {
     let raf = 0;
@@ -77,7 +95,10 @@ export function Header() {
     document.documentElement.style.overflow = open ? "hidden" : "";
   }, [open]);
 
-  const close = () => setMenu(false);
+  const close = () => {
+    setMenu(false);
+    setFragranceOpen(false);
+  };
 
   return (
     <header className={`nav nav--clear${open ? " is-open" : ""}${scrolled ? " is-scrolled" : " is-initial"}${dark && !open ? " is-dark" : ""}`}>
@@ -89,46 +110,14 @@ export function Header() {
           <span className="logo-mark" aria-hidden="true" />
         </a>
         <nav className="nav__links" aria-label="Main">
-          <div className="nav__item">
+          <div
+            className={`nav__item${fragranceOpen ? " is-active" : ""}`}
+            onMouseEnter={openFragrance}
+            onMouseLeave={closeFragrance}
+          >
             <a className="nav__link" href="/shop/" onClick={close}>
-              Fragrances {chev}
+              Fragrances <span className="nav__chev-wrap">{chev}</span>
             </a>
-            <div className="nav__menu">
-              <div className="wrap grid">
-                {GROUPS.map((g) => (
-                  <div className="menu-col span-3" key={g.key}>
-                    <p className="t-label">{g.label}</p>
-                    {PRODUCTS.filter((p) => p.audience === g.key).map((p) => (
-                      <a key={p.slug} href={`/fragrance/${p.slug}/`} onClick={close}>
-                        {p.short}
-                        <span>{p.family}</span>
-                      </a>
-                    ))}
-                  </div>
-                ))}
-                <div className="menu-col span-3">
-                  <p className="t-label">For everyone</p>
-                  {PRODUCTS.filter((p) => p.audience === "unisex").map((p) => (
-                    <a key={p.slug} href={`/fragrance/${p.slug}/`} onClick={close}>
-                      {p.short}
-                      <span>{p.family}</span>
-                    </a>
-                  ))}
-                  <a href="/shop/" onClick={close}>
-                    All twelve
-                    <span>From {inr(fromPrice(PRODUCTS[0]))}</span>
-                  </a>
-                </div>
-                <a className="menu-card span-3" href="/fragrance/pura-symphony/" onClick={close}>
-                  <div className="panel">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img className="frame__img" src="/images/scenes/symphony-arch-560.webp" alt="Pura Symphony with its ivory box and white flowers" />
-                  </div>
-                  <span className="t-card">Symphony, our bestseller</span>
-                  <span className="t-small muted">Bergamot, magnolia and golden amber</span>
-                </a>
-              </div>
-            </div>
           </div>
           <div className="nav__item">
             <a className="nav__link" href="/shop/her/" aria-current={path === "/shop/her/" ? "page" : undefined} onClick={close}>
@@ -161,6 +150,48 @@ export function Header() {
             <path d={open ? "M4 4l10 10M14 4L4 14" : "M2 5h14M2 13h14"} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
           </svg>
         </button>
+      </div>
+
+      {/* Desktop Mega Dropdown (Full width, clear columns, never squished) */}
+      <div
+        className={`nav__menu${fragranceOpen ? " is-active" : ""}`}
+        onMouseEnter={openFragrance}
+        onMouseLeave={closeFragrance}
+      >
+        <div className="wrap grid">
+          {GROUPS.map((g) => (
+            <div className="menu-col span-3" key={g.key}>
+              <p className="t-label">{g.label}</p>
+              {PRODUCTS.filter((p) => p.audience === g.key).map((p) => (
+                <a key={p.slug} href={`/fragrance/${p.slug}/`} onClick={close}>
+                  {p.short}
+                  <span>{p.family}</span>
+                </a>
+              ))}
+            </div>
+          ))}
+          <div className="menu-col span-3">
+            <p className="t-label">For everyone</p>
+            {PRODUCTS.filter((p) => p.audience === "unisex").map((p) => (
+              <a key={p.slug} href={`/fragrance/${p.slug}/`} onClick={close}>
+                {p.short}
+                <span>{p.family}</span>
+              </a>
+            ))}
+            <a href="/shop/" onClick={close}>
+              All twelve
+              <span>From {inr(fromPrice(PRODUCTS[0]))}</span>
+            </a>
+          </div>
+          <a className="menu-card span-3" href="/fragrance/pura-symphony/" onClick={close}>
+            <div className="panel">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="frame__img" src="/images/scenes/symphony-arch-560.webp" alt="Pura Symphony with its ivory box and white flowers" />
+            </div>
+            <span className="t-card">Symphony, our bestseller</span>
+            <span className="t-small muted">Bergamot, magnolia and golden amber</span>
+          </a>
+        </div>
       </div>
     </header>
   );

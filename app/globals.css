@@ -1122,6 +1122,129 @@ main section h3, main .faq__item h3, main .pair h3 { font-size: var(--t-lead) !i
   footer.closing a, footer.closing p { overflow-wrap: anywhere; }
 }
 
+/* ---------- desktop mega menu dropdown (full-width, spacious columns, clear view) */
+@media (min-width: 1024px) {
+  header.nav .nav__chev-wrap {
+    display: inline-flex;
+    align-items: center;
+  }
+  header.nav .nav__chev-wrap .chev {
+    width: 11px;
+    height: 11px;
+    margin-left: 6px;
+    opacity: 0.65;
+    transition: transform 0.2s var(--ease);
+  }
+  header.nav .nav__item.is-active .nav__chev-wrap .chev {
+    transform: rotate(180deg);
+  }
+  header.nav > .nav__menu {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    width: 100%;
+    background: var(--p-bg, #f6efe6);
+    color: var(--p-ink, #22180f);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 24px 48px -12px rgba(34, 24, 15, 0.16);
+    padding: 32px 0 40px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+                visibility 0.2s;
+    pointer-events: none;
+    z-index: 49;
+  }
+  header.nav > .nav__menu.is-active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  header.nav .nav__menu .grid {
+    column-gap: 36px;
+    row-gap: 20px;
+    align-items: start;
+  }
+  header.nav .menu-col {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+  }
+  header.nav .menu-col .t-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--p-muted);
+    margin-bottom: 8px;
+  }
+  header.nav .menu-col a {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 10px;
+    border-radius: var(--r-sm);
+    text-decoration: none;
+    color: var(--p-ink);
+    font-weight: 500;
+    font-size: 15px;
+    line-height: 1.25;
+    transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
+  }
+  header.nav .menu-col a:hover {
+    background: rgba(34, 24, 15, 0.06);
+    color: #1a5d3f;
+  }
+  header.nav .menu-col a span {
+    font-size: 12.5px;
+    font-weight: 400;
+    color: var(--p-muted);
+  }
+  header.nav .menu-card {
+    display: grid;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--p-ink);
+    padding: 8px;
+    border-radius: var(--r-md);
+    transition: background-color 0.2s var(--ease);
+  }
+  header.nav .menu-card:hover {
+    background: rgba(34, 24, 15, 0.04);
+  }
+  header.nav .menu-card .panel {
+    border-radius: var(--r-md);
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    background: var(--p-surface);
+  }
+  header.nav .menu-card .t-card {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+}
+
+/* ---------- mobile navigation: strictly NO dropdown, NO chevrons, clean direct links */
+@media (max-width: 1023px) {
+  header.nav .nav__menu,
+  header.nav > .nav__menu,
+  .nav.is-open .nav__menu {
+    display: none !important;
+  }
+  header.nav .nav__chev-wrap,
+  header.nav .chev,
+  header.nav .nav__expand {
+    display: none !important;
+  }
+}
+
 /* phone header: the links live in the sheet; the logo, bag and menu stay on one line */
 @media (max-width: 639px) {
   header.nav:not(.is-open) .nav__links { display: none; }
